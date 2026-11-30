@@ -15,12 +15,21 @@ import {API_URL} from '../../utils/config';
 import {SlideOutDown} from 'react-native-reanimated';
 import {font, gap} from '../../utils/responsive';
 
+// The name always takes up two lines so every card in a row has the same height,
+// whether the name is short (one line) or long (two lines with ellipsis).
+const TITLE_FONT_SIZE = font(12);
+const TITLE_LINE_HEIGHT = Math.round(TITLE_FONT_SIZE * 1.35);
+const titleSizeStyle = {
+  fontSize: TITLE_FONT_SIZE,
+  lineHeight: TITLE_LINE_HEIGHT,
+  height: TITLE_LINE_HEIGHT * 2,
+};
+
 const ProductCard = memo(
   ({
     width = 113,
     item,
     handleLongPress = () => {},
-    handlePress = () => {},
     editFunction = () => {},
   }) => {
     const PADDING = 8;
@@ -34,16 +43,18 @@ const ProductCard = memo(
         imageHeight: (imageWidth * 3) / 4,
         buttonSize: width * 0.177,
         iconSize: width * 0.088,
-        bottomMarginTop: width * 0.177,
+        bottomMarginTop: width * 0.08,
       };
     }, [width]);
 
     return (
-      <View style={[styles.container, {width: width}]}>
-        <TouchableOpacity
-          style={{width: '100%'}}
-          onPress={handlePress}
-          onLongPress={handleLongPress}>
+      // The whole card opens the edit popup, not only the small edit icon.
+      <TouchableOpacity
+        activeOpacity={0.7}
+        style={[styles.container, {width: width}]}
+        onPress={editFunction}
+        onLongPress={handleLongPress}>
+        <View style={{width: '100%'}}>
           <Image
             style={[styles.image, {height: imageHeight}]}
             onError={() => setImageFailed(true)}
@@ -74,10 +85,10 @@ const ProductCard = memo(
             }
             resizeMode="cover"
           />
-        </TouchableOpacity>
+        </View>
         <View style={{height: 5}} />
         <Text
-          style={[styles.titleText, {fontSize: font(12)}]}
+          style={[styles.titleText, titleSizeStyle]}
           numberOfLines={2}>
           {item?.name || item?.title}
         </Text>
@@ -98,7 +109,7 @@ const ProductCard = memo(
             <AntDesign name="edit" color={colors.sucess} size={iconSize} />
           </TouchableOpacity>
         </View>
-      </View>
+      </TouchableOpacity>
     );
   },
 );
@@ -112,6 +123,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
+    borderRadius: 8,
   },
   titleText: {
     fontSize: 12,

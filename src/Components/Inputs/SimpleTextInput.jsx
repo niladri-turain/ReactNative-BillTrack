@@ -33,7 +33,12 @@ const SimpleTextInput = ({
     <View
       style={[
         styles.container,
-        {width: width, height: height, backgroundColor: backgroundColor},
+        // Multiline inputs start at the normal height and grow with their text
+        // so long values are never cut off.
+        multiline
+          ? {width: width, minHeight: height, backgroundColor: backgroundColor}
+          : {width: width, height: height, backgroundColor: backgroundColor},
+        multiline && styles.multilineContainer,
         isBorder && {
           borderWidth: 1,
           borderColor: hasError ? colors.error : borderColor,
@@ -64,7 +69,11 @@ const SimpleTextInput = ({
             setValue(text);
         }}
         maxLength={maxLength ?? undefined}
-        style={[styles.inputBox, {fontSize: fontSize}]}
+        style={[
+          styles.inputBox,
+          {fontSize: fontSize},
+          multiline && styles.multilineInputBox,
+        ]}
         placeholderTextColor={placeholderTextColor}
         editable={!disabled}
         multiline={multiline}
@@ -93,6 +102,16 @@ const styles = StyleSheet.create({
     flex: 1,
     // fontSize: 14,
     fontFamily: fonts.onMedium,
+  },
+  multilineContainer: {
+    paddingLeft: 12,
+    paddingRight: 12,
+  },
+  multilineInputBox: {
+    // Same space on all four sides of the text.
+    paddingVertical: 12,
+    paddingHorizontal: 0,
+    textAlignVertical: 'center',
   },
   leadingIcon: {
     marginRight: 12,

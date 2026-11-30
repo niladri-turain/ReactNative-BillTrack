@@ -4,6 +4,7 @@ import {
   Dimensions,
   FlatList,
   Image,
+  Keyboard,
   Modal,
   Pressable,
   RefreshControl,
@@ -46,7 +47,6 @@ import {requestPermission} from '../../utils/helper';
 import {
   validateName,
   validatePrice,
-  validateProductName,
 } from '../../utils/validator';
 import ToastService from '../../Components/Toasts/ToastService';
 import {productService} from '../../Services/ProductService';
@@ -78,6 +78,10 @@ const Product = () => {
   const businessCategoryId = business?.businessCategoryId;
   const token = useAuthToken();
   const [showModal, setShowModal] = useState(false);
+  // Bumped on every open so Android gets a brand-new native dialog each time.
+  // Without this, closing the popup with the system back button/gesture can
+  // leave the old dialog stuck, so the next edit tap doesn't open it.
+  const [modalKey, setModalKey] = useState(0);
   const [isNewProduct, setIsNewProduct] = useState(false);
   const [isColumn, setIsColumn] = useState(true);
   const [productId, setProductId] = useState(null);
@@ -160,6 +164,7 @@ const Product = () => {
   };
 
   const handleOpenModal = () => {
+    setModalKey(k => k + 1);
     setShowModal(true);
     const checkStep2 = async () => {
       if (await AsyncStorage.getItem('skipAllStepGuides')) return;
@@ -178,6 +183,10 @@ const Product = () => {
   };
 
   const handleCloseModal = () => {
+    Keyboard.dismiss();
+    setUnitModalVisible(false);
+    setHsnModalVisible(false);
+    setGuideStep(step => (step === 2 ? 0 : step));
     setShowModal(false);
     setInitialValueOfModal();
   };
@@ -193,6 +202,11 @@ const Product = () => {
     handleOpenModal();
     setIsNewProduct(false);
   };
+  // renderItem is memoised, so always call the latest handleEdit through a ref
+  // instead of the copy captured on the first render.
+  const handleEditRef = useRef(handleEdit);
+  handleEditRef.current = handleEdit;
+  const onEditItem = useCallback(item => handleEditRef.current(item), []);
 
   const renderItem = useCallback(
     ({item, index}) =>
@@ -205,12 +219,12 @@ const Product = () => {
             price: item.price,
             image: item?.logo,
           }}
-          handleLongPress={() => handleEdit(item)}
-          editFunction={() => handleEdit(item)}
+          handleLongPress={() => onEditItem(item)}
+          editFunction={() => onEditItem(item)}
         />
       ) : (
         <ProductCardRow
-          onpressCard={() => handleEdit(item)}
+          onpressCard={() => onEditItem(item)}
           item={{
             id: item.id,
             title: item.name,
@@ -220,7 +234,7 @@ const Product = () => {
           }}
         />
       ),
-    [isColumn],
+    [isColumn, onEditItem],
   );
 
   const renderLoadingItem = useCallback(
@@ -295,6 +309,16 @@ const Product = () => {
       });
   };
 
+  // The name field only errors when the full name matches another product.
+  const isDuplicateName = useMemo(() => {
+    const name = productName.trim().toLowerCase();
+    if (!name) return false;
+    return Products.some(product => {
+      if (!isNewProduct && product.id === productId) return false;
+      return product.name?.trim().toLowerCase() === name;
+    });
+  }, [Products, productName, productId, isNewProduct]);
+
   const handleSave = async () => {
     setProductNameError('');
     setProductUnitError('');
@@ -302,21 +326,14 @@ const Product = () => {
     const showError = message =>
       ToastService.show({message, type: 'error', position: 'top'});
 
-    if (!productName?.trim() || !validateProductName(productName)) {
-      setProductNameError('Please enter a valid name');
+    if (!productName?.trim()) {
+      setProductNameError('Please enter a product name');
       return;
     }
 
     const normalizedName = productName.trim();
-    const trimmedName = normalizedName.toLowerCase();
-    const isDuplicate = Products.some(product => {
-      if (!isNewProduct && product.id === productId) {
-        return false;
-      }
-      return product.name?.trim().toLowerCase() === trimmedName;
-    });
 
-    if (isDuplicate) {
+    if (isDuplicateName) {
       setProductNameError('Product already exists');
       return;
     }
@@ -548,6 +565,7 @@ const Product = () => {
       />
 
       <Modal
+        key={modalKey}
         visible={showModal}
         animationType="slide"
         backdropColor={'#00000005'}
@@ -606,18 +624,17 @@ const Product = () => {
                   setValue={(val) => {
                     setProductName(
                       val
-                        .replace(/[^\p{L}\p{N} ]/gu, '')
                         .replace(/ {2,}/g, ' ')
                         .replace(/^ /, ''),
                     );
                     setProductNameError('');
                   }}
-                  hasError={(productName && !validateProductName(productName)) || !!productNameError}
+                  hasError={isDuplicateName || !!productNameError}
                   multiline={true}
                 />
-                {!!productNameError && (
+                {(isDuplicateName || !!productNameError) && (
                   <Text style={{color: colors.error, fontSize: 12, marginTop: -5}}>
-                    {productNameError}
+                    {productNameError || 'Product already exists'}
                   </Text>
                 )}
               </View>
@@ -794,11 +811,13 @@ const styles = StyleSheet.create({
     width: isTabletDevice ? '70%' : '100%',
     aspectRatio: isTabletDevice ? 21 / 9 : 16 / 9,
     alignSelf: 'center',
+    borderRadius: 8,
+    overflow: 'hidden',
   },
   image: {
     width: '100%',
     height: '100%',
-    borderRadius: 5,
+    borderRadius: 8,
   },
   uploadBtnContainer: {
     position: 'absolute',

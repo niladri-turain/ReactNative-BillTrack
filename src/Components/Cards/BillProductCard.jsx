@@ -14,6 +14,16 @@ import {colors} from '../../utils/colors';
 import {API_URL} from '../../utils/config';
 import {font, gap} from '../../utils/responsive';
 
+// The name always takes up two lines so every card in a row has the same height,
+// whether the name is short (one line) or long (two lines with ellipsis).
+const TITLE_FONT_SIZE = font(12);
+const TITLE_LINE_HEIGHT = Math.round(TITLE_FONT_SIZE * 1.35);
+const titleSizeStyle = {
+  fontSize: TITLE_FONT_SIZE,
+  lineHeight: TITLE_LINE_HEIGHT,
+  height: TITLE_LINE_HEIGHT * 2,
+};
+
 const BillProductCard = memo(
   ({width = 113, item, setQuantity, setTotalPrice, hasHsnError = false}) => {
     const PADDING = 8;
@@ -25,7 +35,7 @@ const BillProductCard = memo(
       imageHeight = (imageWidth * 3) / 4;
       buttonSize = width * 0.177;
       iconSize = width * 0.088;
-      bottomMarginTop = width * 0.177;
+      bottomMarginTop = width * 0.08;
     }, [width]);
 
     const increaseDecrease = useCallback(
@@ -108,7 +118,7 @@ const BillProductCard = memo(
           />
         </TouchableOpacity>
         <Text
-          style={[styles.titleText, {fontSize: font(12)}]}
+          style={[styles.titleText, titleSizeStyle]}
           numberOfLines={2}>
           {item?.name}
         </Text>
@@ -152,6 +162,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: '100%',
+    borderRadius: 8,
   },
   titleText: {
     fontSize: 12,
