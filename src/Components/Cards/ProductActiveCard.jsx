@@ -1,4 +1,4 @@
-import {Image, StyleSheet, Switch, Text, View} from 'react-native';
+import {Image, Platform, StyleSheet, Switch, Text, View} from 'react-native';
 import React, {memo, useMemo} from 'react';
 import {
   font,
@@ -10,6 +10,7 @@ import {
 import {fonts} from '../../utils/fonts';
 import {colors} from '../../utils/colors';
 import {API_URL} from '../../utils/config';
+import AppSwitch from '../common/AppSwitch';
 
 const ProductActiveCard = ({item, toggle}) => {
   const imageSource = useMemo(() => {
@@ -48,6 +49,16 @@ const ProductActiveCard = ({item, toggle}) => {
           </View>
         </View>
       </View>
+      {Platform.OS === 'ios' ? (
+        // iOS 26 draws its own glass switch and ignores the coloured wrapper
+        // below, so use the Android-looking switch in the app's theme colour.
+        <AppSwitch
+          value={!!item?.isActive}
+          onValueChange={() => toggle(item.id)}
+          trackColor={{false: '#D3D3D3', true: colors.primary}}
+          thumbColor={'#fff'}
+        />
+      ) : (
       <View>
         <View
           style={[
@@ -63,6 +74,7 @@ const ProductActiveCard = ({item, toggle}) => {
           />
         </View>
       </View>
+      )}
     </View>
   );
 };

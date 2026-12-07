@@ -4,7 +4,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -30,6 +29,7 @@ import {
   ScreenWidth,
 } from '../../utils/responsive';
 import {colors} from '../../utils/colors';
+import {showToast} from '../../utils/toast';
 import {fonts} from '../../utils/fonts';
 import Lucide from '@react-native-vector-icons/lucide';
 import Octicons from '@react-native-vector-icons/octicons';
@@ -55,6 +55,10 @@ const Subscription = memo(() => {
   const token = useAuthToken();
 
   const scrollRef = useRef(null);
+  // True only while the user is swiping the plan cards. iOS also fires
+  // onMomentumScrollEnd after programmatic scrollTo calls, which used to
+  // reset the selection back to the first plan.
+  const isUserScrollingRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -152,34 +156,30 @@ const Subscription = memo(() => {
     (!!activePlan &&
       Number(plans[activeIndex]?.price) > Number(activePlan.price));
 
-  // Scroll when clicking bottom buttons
-  const handleScrollTo = useCallback(pageIndex => {
-    if (!scrollRef.current) return;
-    const requestedPlan = plans[pageIndex];
-    if (
-      hasActiveSubscription &&
-      requestedPlan?.id !== currentPlan.planId &&
-      (!activePlan || Number(requestedPlan?.price) <= Number(activePlan.price))
-    ) {
-      return;
-    }
-    setActiveIndex(pageIndex);
-    scrollRef.current.scrollTo({
-      x: pageIndex * ScreenWidth,
-      y: 0,
-      animated: true,
-    });
-  }, [currentPlan.planId, hasActiveSubscription, plans]);
-
-  // Update active index when scrolling horizontally
-  const handleMomentumScrollEnd = useCallback(
-    e => {
-      const offsetX = e.nativeEvent.contentOffset.x;
-      const newIndex = Math.round(offsetX / ScreenWidth);
-      if (newIndex !== activeIndex) setActiveIndex(newIndex);
+  // Select a plan from the bottom buttons; the activeIndex effect scrolls the cards
+  const handleScrollTo = useCallback(
+    pageIndex => {
+      const requestedPlan = plans[pageIndex];
+      if (
+        hasActiveSubscription &&
+        requestedPlan?.id !== currentPlan.planId &&
+        (!activePlan ||
+          Number(requestedPlan?.price) <= Number(activePlan.price))
+      ) {
+        return;
+      }
+      setActiveIndex(pageIndex);
     },
-    [activeIndex],
+    [activePlan, currentPlan.planId, hasActiveSubscription, plans],
   );
+
+  // Update active index when the user swipes the cards horizontally
+  const handleMomentumScrollEnd = useCallback(e => {
+    if (!isUserScrollingRef.current) return;
+    isUserScrollingRef.current = false;
+    const offsetX = e.nativeEvent.contentOffset.x;
+    setActiveIndex(Math.round(offsetX / ScreenWidth));
+  }, []);
 
   const businessPhone = useBusiness('phone');
   const businessEmail = useBusiness('email');
@@ -195,15 +195,12 @@ const Subscription = memo(() => {
       hasActiveSubscription &&
       (!activePlan || Number(plan.price) <= Number(activePlan.price))
     ) {
-      ToastAndroid.show(
-        'You can only upgrade to a higher-priced plan',
-        ToastAndroid.LONG,
-      );
+      showToast('You can only upgrade to a higher-priced plan', {long: true});
       return;
     }
 
     if (plan.price === 0) {
-      ToastAndroid.show('The free plan cannot be purchased', ToastAndroid.LONG);
+      showToast('The free plan cannot be purchased', {long: true});
       return;
     }
 
@@ -211,18 +208,12 @@ const Subscription = memo(() => {
     const topPlan = plans[plans.length - 1];
 
     if (currentPlan.planId === plan.id && !planExpired) {
-      ToastAndroid.show(
-        'You are already subscribed to this plan',
-        ToastAndroid.LONG,
-      );
+      showToast('You are already subscribed to this plan', {long: true});
       return;
     }
 
     if (topPlan && currentPlan.planId === topPlan.id && !planExpired) {
-      ToastAndroid.show(
-        `You are already subscribed to ${topPlan.name}`,
-        ToastAndroid.LONG,
-      );
+      showToast(`You are already subscribed to ${topPlan.name}`, {long: true});
       return;
     }
 
@@ -238,10 +229,7 @@ const Subscription = memo(() => {
 
       if (!orderResponse?.status) {
         console.error('[Subscription] Order creation failed:', orderResponse);
-        ToastAndroid.show(
-          'Payment failure',
-          ToastAndroid.LONG,
-        );
+        showToast('Payment failure', {long: true});
         return;
       }
 
@@ -289,20 +277,17 @@ const Subscription = memo(() => {
         setCurrentSubscriptionData(activatedSubscription);
         resetSubscription(activationResponse?.data);
         await fetchCurrentSubscription();
-        ToastAndroid.show(
-          activationResponse?.message || 'Subscription activation success',
-          ToastAndroid.LONG,
-        );
+        showToast(activationResponse?.message || 'Subscription activation success', {long: true, afterModal: true});
       } else {
         console.error(
           '[Subscription] activateSubscription failed:',
           activationResponse,
         );
-        ToastAndroid.show('Payment failure', ToastAndroid.LONG);
+        showToast('Payment failure', {long: true, afterModal: true});
       }
     } catch (error) {
       console.error('[Subscription] handleSubscribe error:', error);
-      ToastAndroid.show('Payment failure', ToastAndroid.LONG);
+      showToast('Payment failure', {long: true, afterModal: true});
     } finally {
       setIsLoading(false);
     }
@@ -313,7 +298,8 @@ const Subscription = memo(() => {
 
     scrollRef.current.scrollTo({
       x: activeIndex * ScreenWidth,
-      animated: false,
+      y: 0,
+      animated: true,
     });
   }, [activeIndex]);
 
@@ -367,6 +353,9 @@ const Subscription = memo(() => {
           snapToInterval={ScreenWidth}
           snapToAlignment="center"
           decelerationRate="fast"
+          onScrollBeginDrag={() => {
+            isUserScrollingRef.current = true;
+          }}
           onMomentumScrollEnd={handleMomentumScrollEnd}
           style={styles.horizontainerContainer}
           scrollEventThrottle={16}>

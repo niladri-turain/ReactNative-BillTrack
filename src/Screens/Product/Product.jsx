@@ -6,6 +6,7 @@ import {
   Image,
   Keyboard,
   Modal,
+  Platform,
   Pressable,
   RefreshControl,
   StyleSheet,
@@ -97,6 +98,8 @@ const Product = () => {
 
 
   const [searchQuery, setSearchQuery] = useState('');
+  // Bumped on blur to remount the header, closing its search box
+  const [headerKey, setHeaderKey] = useState(0);
 
   // Step Guide
   const [guideStep, setGuideStep] = useState(0);
@@ -496,6 +499,16 @@ const Product = () => {
     setIsRefreshing(false);
   };
 
+  // Tab screens stay mounted, so clear the search when leaving Product;
+  // coming back should show the full list, not the last search.
+  useEffect(() => {
+    const unsubscribe = navigation.addListener('blur', () => {
+      setSearchQuery('');
+      setHeaderKey(k => k + 1);
+    });
+    return unsubscribe;
+  }, [navigation]);
+
   const searchQueryChange = text => {
     setSearchQuery(text);
   };
@@ -512,6 +525,7 @@ const Product = () => {
   return (
     <Layout>
       <SecondaryHeader
+        key={headerKey}
         title={'Product List'}
         isApps={true}
         handleAppClick={() => {
@@ -565,14 +579,17 @@ const Product = () => {
       />
 
       <Modal
-        key={modalKey}
+        key={Platform.OS === 'android' ? modalKey : undefined}
         visible={showModal}
+        // iOS: transparent keeps the screen behind visible instead of black
+        transparent={Platform.OS === 'ios'}
         animationType="slide"
         backdropColor={'#00000005'}
         onRequestClose={handleCloseModal}>
         <Pressable onPress={handleCloseModal} style={styles.modelContainer}>
           <KeyboardAwareScrollView
             style={{maxHeight: '90%'}}
+            contentContainerStyle={Platform.OS === 'ios' ? styles.modalScrollContentIos : undefined}
             enableOnAndroid
             extraScrollHeight={20}
             keyboardOpeningTime={0}
@@ -741,26 +758,27 @@ const Product = () => {
           text={isNewProduct ? 'add the product' : 'update product'}
           arrowPosition="bottom"
         />
+        {/* iOS can show only one modal at a time unless the next one is nested inside it */}
+        <ProductUnitModal
+          visible={unitModalVisible}
+          value={productUnit}
+          setValue={(val) => {
+            setProductUnit(val);
+            // Assuming val is the name of the unit
+            setProductUnitError('');
+          }}
+          handleCancel={() => setUnitModalVisible(false)}
+          units={units} // Pass the fetched units to the modal
+        />
+        <GstSelectModal
+          visible={hsnModalVisible}
+          handleCancel={() => setHsnModalVisible(false)}
+          value={hsnCode}
+          setValue={setHsnCode}
+          token={token}
+          businessCategoryId={businessCategoryId}
+        />
       </Modal>
-      <ProductUnitModal
-        visible={unitModalVisible}
-        value={productUnit}
-        setValue={(val) => {
-          setProductUnit(val);
-          // Assuming val is the name of the unit
-          setProductUnitError('');
-        }}
-        handleCancel={() => setUnitModalVisible(false)}
-        units={units} // Pass the fetched units to the modal
-      />
-      <GstSelectModal
-        visible={hsnModalVisible}
-        handleCancel={() => setHsnModalVisible(false)}
-        value={hsnCode}
-        setValue={setHsnCode}
-        token={token}
-        businessCategoryId={businessCategoryId}
-      />
     </Layout>
   );
 };
@@ -792,6 +810,10 @@ const styles = StyleSheet.create({
     fontSize: font(12),
     fontFamily: fonts.inMedium,
     color: '#fff',
+  },
+  modalScrollContentIos: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   modelContainer: {
     flex: 1,

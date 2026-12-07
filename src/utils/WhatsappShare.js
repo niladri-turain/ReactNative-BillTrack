@@ -119,7 +119,7 @@ Team ${businessName}`;
       await Linking.openURL(whatsappUrl);
     } else {
       // Fallback to web if WhatsApp app not installed
-      const webUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(
+      const webUrl = `https://wa.me/${phoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
         message,
       )}`;
       await Linking.openURL(webUrl);

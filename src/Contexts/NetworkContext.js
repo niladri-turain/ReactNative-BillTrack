@@ -11,7 +11,8 @@ const NetworkProvider = ({children}) => {
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
       const connected = state.isConnected;
-      const reachable = state.isInternetReachable;
+      // iOS reports null (not yet checked) at first; only false means offline
+      const reachable = state.isInternetReachable !== false;
       setIsConnected(connected);
       setIsInternetReachable(reachable);
 

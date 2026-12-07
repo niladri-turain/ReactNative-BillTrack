@@ -52,7 +52,9 @@ const ProductCardRow = ({item, onpressCard = () => {}}) => {
           resizeMode="cover"
         />
         <View style={styles.leftRightContainer}>
-          <Text style={styles.nameText}>{item?.title}</Text>
+          <Text style={styles.nameText} numberOfLines={2} ellipsizeMode="tail">
+            {item?.title}
+          </Text>
           <Text style={styles.subNameText}>Per {item?.unit}</Text>
         </View>
       </View>

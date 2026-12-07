@@ -25,6 +25,7 @@
 		A47FD8BC76814A5C81576CF5 /* Inter_18pt-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 93CBF372251F4E8DAB9C361E /* Inter_18pt-Regular.ttf */; };
 		A90ADD9C5AEB495490E9FE60 /* Poppins-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7D848ABD9B0B499A93F53E67 /* Poppins-Regular.ttf */; };
 		C090658910ED4C269081DD06 /* Inter_18pt-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = D4DA1786287D4B5B948353CC /* Inter_18pt-Light.ttf */; };
+		C4F7A3B2E1D54E8700B6C91A /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = D5A8B4C3F2E64F9800C7D02B /* GoogleService-Info.plist */; };
 		C8AB75D4A716EA15EB9D842C /* Pods_BillTrack.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4F8B5B0AC38637EC797EBAD5 /* Pods_BillTrack.framework */; };
 		D9B937BEBCA9478199E7DEF3 /* Inter_18pt-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 81BB36A3479F4E1694838281 /* Inter_18pt-Bold.ttf */; };
 		DC79CA572DEB6A4887C72981 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */; };
@@ -56,6 +57,7 @@
 		C9295A799E1C4A67A1035295 /* Inter_18pt-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter_18pt-SemiBold.ttf"; path = "../asset/fonts/Inter_18pt-SemiBold.ttf"; sourceTree = "<group>"; };
 		CE667E1FC833BECC11A965D5 /* Pods-BillTrack.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-BillTrack.debug.xcconfig"; path = "Target Support Files/Pods-BillTrack/Pods-BillTrack.debug.xcconfig"; sourceTree = "<group>"; };
 		D4DA1786287D4B5B948353CC /* Inter_18pt-Light.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter_18pt-Light.ttf"; path = "../asset/fonts/Inter_18pt-Light.ttf"; sourceTree = "<group>"; };
+		D5A8B4C3F2E64F9800C7D02B /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "BillTrack/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		E2C3E4C45EFC4E0B94F7193B /* Inter_18pt-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Inter_18pt-Medium.ttf"; path = "../asset/fonts/Inter_18pt-Medium.ttf"; sourceTree = "<group>"; };
 		E567A459B91844F9A57A6897 /* Onest-SemiBold.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Onest-SemiBold.ttf"; path = "../asset/fonts/Onest-SemiBold.ttf"; sourceTree = "<group>"; };
 		EADBAFDBCFFA4A71A6F6B344 /* Onest-Medium.ttf */ = {isa = PBXFileReference; explicitFileType = undefined; fileEncoding = 9; includeInIndex = 0; lastKnownFileType = unknown; name = "Onest-Medium.ttf"; path = "../asset/fonts/Onest-Medium.ttf"; sourceTree = "<group>"; };
@@ -83,6 +85,7 @@
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */,
 				13B07FB81A68108700A75B9A /* PrivacyInfo.xcprivacy */,
+				D5A8B4C3F2E64F9800C7D02B /* GoogleService-Info.plist */,
 			);
 			name = BillTrack;
 			sourceTree = "<group>";
@@ -242,6 +245,7 @@
 				008BCEA0619D479E93120799 /* Poppins-SemiBold.ttf in Resources */,
 				784632C2463B441E8E1ACC83 /* Poppins-Thin.ttf in Resources */,
 				DC79CA572DEB6A4887C72981 /* PrivacyInfo.xcprivacy in Resources */,
+				C4F7A3B2E1D54E8700B6C91A /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -262,7 +266,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"$WITH_ENVIRONMENT $REACT_NATIVE_XCODE\"\n";
+			shellScript = "set -e\n\nWITH_ENVIRONMENT=\"$REACT_NATIVE_PATH/scripts/xcode/with-environment.sh\"\nREACT_NATIVE_XCODE=\"$REACT_NATIVE_PATH/scripts/react-native-xcode.sh\"\n\n/bin/sh -c \"\\\"$WITH_ENVIRONMENT\\\" \\\"$REACT_NATIVE_XCODE\\\"\"\n";
 		};
 		6BE2DCDF296D5D78CE5F3139 /* [CP-User] [RNFB] Core Configuration */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -369,7 +373,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.billtrack;
 				PRODUCT_NAME = BillTrack;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -398,7 +402,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = "org.reactjs.native.example.$(PRODUCT_NAME:rfc1034identifier)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.billtrack;
 				PRODUCT_NAME = BillTrack;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";

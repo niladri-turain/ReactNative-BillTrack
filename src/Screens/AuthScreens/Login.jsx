@@ -4,16 +4,24 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import React, {useEffect, useState} from 'react';
+
+// iOS: KeyboardAvoidingView (padding) shrinks the screen to the space above
+// the keyboard like Android's adjustResize, and a plain ScrollView avoids
+// KeyboardAwareScrollView's extra inset + auto-scroll that lifted the
+// screen far too high. Android keeps KeyboardAwareScrollView as before.
+const KeyboardScroll =
+  Platform.OS === 'ios' ? ScrollView : KeyboardAwareScrollView;
+import React, {useEffect, useRef, useState} from 'react';
 import {AuthLayout} from '../Layout';
+import {showToast} from '../../utils/toast';
 import {fonts} from '../../utils/fonts';
 import {colors} from '../../utils/colors';
 import FontAwesome from '@react-native-vector-icons/fontawesome';
@@ -54,6 +62,10 @@ const Login = () => {
   };
 
   useEffect(() => {
+    // Phone number hint is an Android-only API; calling it on iOS crashes the app
+    if (Platform.OS !== 'android') {
+      return;
+    }
     setTimeout(() => {
       selectPhoneNumber();
     }, 200);
@@ -81,11 +93,11 @@ const Login = () => {
         });
       } else {
         await stopOtpSmsConsent();
-        ToastAndroid.show(data?.message, ToastAndroid.SHORT);
+        showToast(data?.message);
       }
     } catch (error) {
       await stopOtpSmsConsent();
-      ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+      showToast('Something went wrong');
     } finally {
       setIsLoading(false);
       Keyboard.dismiss();
@@ -100,13 +112,25 @@ const Login = () => {
     return digits.slice(-10);
   }
 
+  // iOS: once the keyboard is up, scroll just enough to show the button
+  // above it (same as Android).
+  const keyboardScrollRef = useRef(null);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      keyboardScrollRef.current?.scrollToEnd({animated: true});
+    });
+    return () => sub.remove();
+  }, []);
+
   return (
     <AuthLayout>
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}>
-        <KeyboardAwareScrollView
+        <KeyboardScroll
+          ref={keyboardScrollRef}
           style={{flex: 1}}
           contentContainerStyle={{
             flexGrow: 1,
@@ -171,7 +195,7 @@ const Login = () => {
               )}
             </TouchableOpacity>
           </View>
-        </KeyboardAwareScrollView>
+        </KeyboardScroll>
       </KeyboardAvoidingView>
     </AuthLayout>
   );

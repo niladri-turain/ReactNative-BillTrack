@@ -1,6 +1,7 @@
 import {
   FlatList,
   Modal,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -9,6 +10,7 @@ import {
 import React, {useCallback, useEffect, useState, useMemo, useRef} from 'react';
 import {font, gap, icon, margin, padding} from '../../utils/responsive';
 import {fonts} from '../../utils/fonts';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors} from '../../utils/colors';
 import Octicons from '@react-native-vector-icons/octicons';
 import DottedDivider from '../Dividers/DottedDivider';
@@ -61,6 +63,9 @@ const GstSelectModal = ({
   token,
   businessCategoryId,
 }) => {
+  // Full-screen modals on iOS draw under the status bar / notch, so push
+  // the content inside the safe area (Android is unaffected).
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [allData, setAllData] = useState([]);
   const [isGlobalMode, setIsGlobalMode] = useState(false);
@@ -204,7 +209,14 @@ const GstSelectModal = ({
       visible={visible}
       animationType="slide"
       onRequestClose={handleCancel}>
-      <View style={styles.container}>
+      <View
+        style={[
+          styles.container,
+          Platform.OS === 'ios' && {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+          },
+        ]}>
         {/* Header */}
         <View style={styles.headerContainer}>
           <TouchableOpacity

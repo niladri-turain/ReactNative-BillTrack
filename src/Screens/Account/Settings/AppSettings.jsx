@@ -1,7 +1,8 @@
-import { RefreshControl, ScrollView, StyleSheet, View, Text, Switch, Image } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, View, Text, Image } from 'react-native';
 import React, { useState } from 'react';
 import { Layout } from '../../Layout';
 import { SecondaryHeader } from '../../../Components';
+import AppSwitch from '../../../Components/common/AppSwitch';
 import { useAppSettings } from '../../../Contexts/AppSettingContexts';
 import { useAuth, useAuthToken } from '../../../Contexts/AuthContext';
 import { subscriptionService } from '../../../Services/SubscriptionService';
@@ -116,7 +117,7 @@ const SettingCard = ({ title, subtitle, isPremium, locked, value, onValueChange,
         </View>
 
         {/* Right Switch */}
-        <Switch
+        <AppSwitch
           value={value}
           onValueChange={locked ? undefined : onValueChange}
           disabled={locked}

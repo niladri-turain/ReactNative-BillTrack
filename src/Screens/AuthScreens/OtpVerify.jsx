@@ -5,15 +5,23 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  ToastAndroid,
   TouchableOpacity,
   View,
 } from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
+
+// iOS: KeyboardAvoidingView (padding) shrinks the screen to the space above
+// the keyboard like Android's adjustResize, and a plain ScrollView avoids
+// KeyboardAwareScrollView's extra inset + auto-scroll that lifted the
+// screen far too high. Android keeps KeyboardAwareScrollView as before.
+const KeyboardScroll =
+  Platform.OS === 'ios' ? ScrollView : KeyboardAwareScrollView;
 import {AuthLayout} from './../Layout/index';
+import {showToast} from '../../utils/toast';
 import {fonts} from '../../utils/fonts';
 import {colors} from '../../utils/colors';
 import {useEffect, useRef, useState} from 'react';
@@ -64,18 +72,18 @@ const OtpVerify = () => {
         }
       } else {
         if (data?.type === 'ALREADY_LOGGED_IN') {
-          ToastAndroid.show(data?.message, ToastAndroid.SHORT);
+          showToast(data?.message);
           setDevice(data?.device);
           setIsModal(true);
           return;
         }
         setOtp(['', '', '', '']);
         otpRef.current[0].focus();
-        ToastAndroid.show(data?.message, ToastAndroid.SHORT);
+        showToast(data?.message);
         return;
       }
     } catch (error) {
-      ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+      showToast('Something went wrong');
     } finally {
       setIsLoading(false);
     }
@@ -88,12 +96,12 @@ const OtpVerify = () => {
       const data = await authService.login(mobile);
       if (data?.status) {
         setTimer(90);
-        ToastAndroid.show(data?.message, ToastAndroid.SHORT);
+        showToast(data?.message);
       } else {
-        ToastAndroid.show(data?.message, ToastAndroid.SHORT);
+        showToast(data?.message);
       }
     } catch (error) {
-      ToastAndroid.show('Something went wrong', ToastAndroid.SHORT);
+      showToast('Something went wrong');
     }
   };
 
@@ -168,13 +176,25 @@ const OtpVerify = () => {
     }
   }, [timer]);
 
+  // iOS: once the keyboard is up, scroll just enough to show the button
+  // above it (same as Android).
+  const keyboardScrollRef = useRef(null);
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => {
+      keyboardScrollRef.current?.scrollToEnd({animated: true});
+    });
+    return () => sub.remove();
+  }, []);
+
   return (
     <AuthLayout>
       <KeyboardAvoidingView
         style={{flex: 1}}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 10 : 0}>
-        <KeyboardAwareScrollView
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}>
+        <KeyboardScroll
+          ref={keyboardScrollRef}
           style={{flex: 1}}
           contentContainerStyle={styles.container}
           enableOnAndroid
@@ -260,7 +280,7 @@ const OtpVerify = () => {
               <Text style={styles.buttonText}>VERIFY OTP</Text>
             )}
           </TouchableOpacity> */}
-        </KeyboardAwareScrollView>
+        </KeyboardScroll>
       </KeyboardAvoidingView>
       <CommonModal visible={isModal}>
         <View style={styles.modelCard}>

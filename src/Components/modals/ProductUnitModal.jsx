@@ -1,6 +1,7 @@
 import {
   FlatList,
   Modal,
+  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -9,6 +10,7 @@ import {
 import React, {useEffect, useState} from 'react';
 import {font, icon, margin, padding} from '../../utils/responsive';
 import {fonts} from '../../utils/fonts';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {colors} from '../../utils/colors';
 import Octicons from '@react-native-vector-icons/octicons';
 import DottedDivider from '../Dividers/DottedDivider';
@@ -21,6 +23,9 @@ const ProductUnitModal = ({
   setValue,
   units = [],
 }) => {
+  // Full-screen modals on iOS draw under the status bar / notch, so push
+  // the content inside the safe area (Android is unaffected).
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -80,7 +85,14 @@ const ProductUnitModal = ({
       animationType="slide"
       onRequestClose={handleCancel}
       >
-      <View style={styles.container}>
+      <View
+        style={[
+          styles.container,
+          Platform.OS === 'ios' && {
+            paddingTop: insets.top,
+            paddingBottom: insets.bottom,
+          },
+        ]}>
         <View style={styles.headerContainer}>
           <TouchableOpacity style={styles.cancelBtn} onPress={handleCancel}>
             <Text style={styles.cancelText}>Cancel</Text>

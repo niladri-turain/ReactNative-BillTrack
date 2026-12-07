@@ -1,7 +1,6 @@
 import {
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   ToastAndroid,
   View,
@@ -18,6 +17,7 @@ import Lucide from '@react-native-vector-icons/lucide';
 import {useNavigation} from '@react-navigation/native';
 import {useAppSettings} from '../../../Contexts/AppSettingContexts';
 import {colors} from '../../../utils/colors';
+import AppSwitch from '../../../Components/common/AppSwitch';
 
 const Settings = () => {
   const navigation = useNavigation();
@@ -54,7 +54,7 @@ const Settings = () => {
             textFontSize={16}
             rightComponent={
               <View style={{flexDirection: 'row', alignItems: 'center', gap: 10}}>
-                <Switch
+                <AppSwitch
                   value={appSettings.PRINT_ON_CREATE_BILL}
                   disabled={printLocked}
                   onValueChange={

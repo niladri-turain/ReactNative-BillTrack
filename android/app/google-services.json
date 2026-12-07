@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "674379527958",
-    "project_id": "billtrack-676bd",
-    "storage_bucket": "billtrack-676bd.firebasestorage.app"
+    "project_number": "647665412764",
+    "project_id": "billtrack-aeb9d",
+    "storage_bucket": "billtrack-aeb9d.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:674379527958:android:5133eaebbf79ae9fd6c237",
+        "mobilesdk_app_id": "1:647665412764:android:976f455d1506718ba6db59",
         "android_client_info": {
           "package_name": "com.billtrack"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDl-sGE5SpfRCfIsQeR4oNm8Utw1Nj8Ybk"
+          "current_key": "AIzaSyAt6Xgik6acQmIGKSsv4ScXnoFNKrr6eP4"
         }
       ],
       "services": {
