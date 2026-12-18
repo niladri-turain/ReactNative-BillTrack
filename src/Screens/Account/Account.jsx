@@ -51,7 +51,12 @@ import {usePrinter} from '../../Contexts/PrinterContext';
 import {useAppSettings} from '../../Contexts/AppSettingContexts';
 import {useInvoice} from '../../Contexts/InvoiceContext';
 import {API_URL} from '../../utils/config';
-import ImageCropPicker from 'react-native-image-crop-picker';
+import {
+  isPickerCancelled,
+  pickCroppedImage,
+  toUploadFile,
+} from '../../utils/imagePicker';
+import {showToast} from '../../utils/toast';
 import DeviceInfo from 'react-native-device-info';
 
 const Account = memo(() => {
@@ -219,31 +224,22 @@ const Account = memo(() => {
   };
 
   const handleImagePick = () => {
-    ImageCropPicker.openPicker({
+    pickCroppedImage({
       width: 300,
       height: 300,
-      cropping: true,
       cropperCircleOverlay: true,
       mediaType: 'photo',
     })
       .then(async image => {
         setIsImageUploading(true);
         try {
-          const extension = image.mime.split('/')[1] || 'jpg';
-          const randomString = Math.random().toString(36).substring(2, 9);
-          const newFilename = `${Date.now()}_${randomString}.${extension}`;
-          const profileImagePayload = {
-            uri: image.path,
-            type: image.mime,
-            name: newFilename,
-          };
           const data = await userService.updateUserProfileImage({
-            profileImage: profileImagePayload,
+            profileImage: toUploadFile(image),
             token: token,
           });
 
-          if (data.status) {
-            ToastAndroid.show(data.message, ToastAndroid.SHORT);
+          if (data?.status) {
+            showToast(data.message, {afterModal: true});
             const businessResponse = await businessService.getBusiness(token);
             const latestBusiness = businessResponse?.status
               ? businessResponse.data
@@ -263,23 +259,23 @@ const Account = memo(() => {
             });
             setNewImage(image);
           } else {
-            ToastAndroid.show(
-              data.message || 'Failed to upload image',
-              ToastAndroid.SHORT,
-            );
+            showToast(data?.message || 'Failed to upload image', {
+              afterModal: true,
+            });
           }
         } catch (error) {
-          ToastAndroid.show(
-            'An error occurred during image upload.',
-            ToastAndroid.SHORT,
-          );
+          showToast('An error occurred during image upload.', {
+            afterModal: true,
+          });
         } finally {
           setIsImageUploading(false);
         }
       })
       .catch(err => {
-        if (err.code !== 'E_PICKER_CANCELLED') {
-          ToastAndroid.show('Could not select image', ToastAndroid.SHORT);
+        if (!isPickerCancelled(err)) {
+          showToast('Could not select this image. Please try another one.', {
+            afterModal: true,
+          });
         }
       });
   };

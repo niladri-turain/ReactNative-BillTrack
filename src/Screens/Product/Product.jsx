@@ -43,7 +43,12 @@ import Lucide from '@react-native-vector-icons/lucide';
 import {colors} from '../../utils/colors';
 import {fonts} from '../../utils/fonts';
 import Octicons from '@react-native-vector-icons/octicons';
-import ImageCropPicker from 'react-native-image-crop-picker';
+import {
+  isPickerCancelled,
+  pickCroppedImage,
+  toUploadFile,
+} from '../../utils/imagePicker';
+import {showToast} from '../../utils/toast';
 import {requestPermission} from '../../utils/helper';
 import {
   validateName,
@@ -285,29 +290,27 @@ const Product = () => {
     //   return;
     // }
 
-    ImageCropPicker.openPicker({
+    pickCroppedImage({
       width: 1200,
       height: 900,
       compressImageQuality: 0.8,
       avoidEmptySpaceAroundImage: true,
-      cropping: true,
       mediaType: 'photo',
     })
       .then(image => {
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp,image/jpg'];
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
         if (allowedTypes.includes(image.mime)) {
           setProductImage(image);
           setProductImageFailed(false);
         } else {
-          ToastAndroid.show(
-            'Only JPG, PNG, and WEBP files are allowed',
-            ToastAndroid.SHORT,
-          );
+          showToast('Only JPG, PNG, and WEBP files are allowed');
         }
       })
       .catch(err => {
-        if (err.code !== 'E_PICKER_CANCELLED') {
-          ToastAndroid.show('Image not selected', ToastAndroid.SHORT);
+        if (!isPickerCancelled(err)) {
+          showToast('Could not select this image. Please try another one.', {
+            afterModal: true,
+          });
         }
       });
   };
@@ -369,11 +372,7 @@ const Product = () => {
           payload.hsnId = hsnCode?.id;
         }
         if (isImageInserted) {
-          payload.productImage = {
-            uri: productImage.path,
-            type: productImage.mime,
-            name: productImage.filename,
-          };
+          payload.productImage = toUploadFile(productImage);
         }
         const data = await productService.createProduct({...payload});
         if (data?.status) {
@@ -387,6 +386,11 @@ const Product = () => {
             handleCloseModal();
           }, 1);
         } else {
+          ToastService.show({
+            message: data?.message || 'Something went wrong',
+            type: 'error',
+            position: 'top',
+          });
         }
       } catch (error) {
       } finally {
@@ -403,13 +407,7 @@ const Product = () => {
         price: productPrice,
         unit: productUnit,
         hsnId: hsnCode?.id,
-        productImage: isImageInserted
-          ? {
-              uri: productImage.path,
-              type: productImage.mime,
-              name: productImage.filename,
-            }
-          : null,
+        productImage: isImageInserted ? toUploadFile(productImage) : null,
       });
       if (data?.status) {
         ToastService.show({
@@ -525,7 +523,7 @@ const Product = () => {
   return (
     <Layout>
       <SecondaryHeader
-        key={headerKey}
+        key={`header-${headerKey}`}
         title={'Product List'}
         isApps={true}
         handleAppClick={() => {
@@ -579,7 +577,7 @@ const Product = () => {
       />
 
       <Modal
-        key={Platform.OS === 'android' ? modalKey : undefined}
+        key={Platform.OS === 'android' ? `modal-${modalKey}` : undefined}
         visible={showModal}
         // iOS: transparent keeps the screen behind visible instead of black
         transparent={Platform.OS === 'ios'}

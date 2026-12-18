@@ -21,7 +21,11 @@ import {fonts} from '../../utils/fonts';
 import {colors} from '../../utils/colors';
 import MaterialIcons from '@react-native-vector-icons/material-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import ImageCropPicker from 'react-native-image-crop-picker';
+import {
+  isPickerCancelled,
+  pickCroppedImage,
+  toUploadFile,
+} from '../../utils/imagePicker';
 import {font, gap, icon, margin, padding} from '../../utils/responsive';
 import {validateIndianPincode} from '../../utils/validator';
 import ToastService from '../../Components/Toasts/ToastService';
@@ -126,15 +130,21 @@ const BusinessSetup2 = () => {
     //   ToastAndroid.show('Permission denied', ToastAndroid.SHORT);
     //   return;
     // }
-    ImageCropPicker.openPicker({
+    pickCroppedImage({
       width: 200,
       height: 200,
-      cropping: true,
       avoidEmptySpaceAroundImage: true,
       mediaType: 'photo',
-    }).then(image => {
-      setImage(image);
-    });
+    })
+      .then(setImage)
+      .catch(error => {
+        if (isPickerCancelled(error)) return;
+        ToastService.show({
+          message: 'Could not select this image. Please try another one.',
+          type: 'error',
+          position: 'top',
+        });
+      });
   };
 
   const handleProceed = async () => {
@@ -184,11 +194,7 @@ const BusinessSetup2 = () => {
         city: city,
         email: email,
         gstNumber: gstNumber,
-        logo: {
-          uri: image.path,
-          type: image.mime,
-          name: image.filename,
-        },
+        logo: toUploadFile(image),
         phone: phone,
         pincode: pincode,
         stateId: selectedState.id,
