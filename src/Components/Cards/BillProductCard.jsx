@@ -117,6 +117,7 @@ const BillProductCard = memo(
             resizeMode="cover"
           />
         </TouchableOpacity>
+        <View style={{height: 5}} />
         <Text
           style={[styles.titleText, titleSizeStyle]}
           numberOfLines={2}>

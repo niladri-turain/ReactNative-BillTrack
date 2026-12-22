@@ -379,10 +379,10 @@ const Product = () => {
             type: 'success',
             position: 'top',
           });
-          await addProduct(data?.data);
-          setTimeout(() => {
-            handleCloseModal();
-          }, 1);
+          // Close (and clear the name) before the list updates, otherwise the
+          // typed name matches the just-saved product and shows as a duplicate.
+          handleCloseModal();
+          addProduct(data?.data);
         } else {
         }
       } catch (error) {
@@ -414,10 +414,10 @@ const Product = () => {
           type: 'success',
           position: 'top',
         });
-        await addProduct(data?.data);
-        setTimeout(() => {
-          handleCloseModal();
-        }, 1);
+        // Close (and clear the name) before the list updates, otherwise the
+        // typed name matches the just-saved product and shows as a duplicate.
+        handleCloseModal();
+        addProduct(data?.data);
       } else {
         ToastService.show({
           message: 'Something went wrong',

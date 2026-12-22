@@ -174,7 +174,8 @@ const InvoiceDetails = () => {
 
     // Paddings
     const containerPaddingBottom = width * 0.026; // 10
-    const topContainerPaddingVertical = width * 0.08; // 30
+    const topContainerPaddingTop = width * 0.032; // 12
+    const topContainerPaddingBottom = width * 0.08; // 30
     const secondContainerPaddingHorizontal = isTabletDevice ? width * 0.12 : width * 0.042;
     const itemContainerPaddingHorizontal = isTabletDevice ? width * 0.12 : width * 0.042;
 
@@ -195,7 +196,8 @@ const InvoiceDetails = () => {
       invoiceItemFontSize,
       thankYouTextFontSize,
       containerPaddingBottom,
-      topContainerPaddingVertical,
+      topContainerPaddingTop,
+      topContainerPaddingBottom,
       secondContainerPaddingHorizontal,
       itemContainerPaddingHorizontal,
       containerMarginTop,
@@ -358,10 +360,14 @@ const InvoiceDetails = () => {
               style={[
                 styles.topContainer,
                 {
-                  paddingVertical: sizes.topContainerPaddingVertical,
+                  paddingTop: sizes.topContainerPaddingTop,
+                  paddingBottom: sizes.topContainerPaddingBottom,
                   gap: sizes.topContainerGap,
                 },
               ]}>
+              <Text style={[styles.documentTitle, {fontSize: font(18)}]}>
+                {business?.gstNumber?.trim() ? 'Tax Invoice' : 'Invoice'}
+              </Text>
               <Image
                 source={{uri: `${API_URL}files/logo/${business?.logoUrl}`}}
                 style={styles.logo}
@@ -805,6 +811,10 @@ const styles = StyleSheet.create({
   topContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  documentTitle: {
+    fontFamily: fonts.onBold,
+    color: '#000',
   },
   logo: {
     width: icon(100),
